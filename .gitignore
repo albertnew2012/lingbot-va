@@ -1,1 +1,8 @@
 *.pyc
+__pycache__/
+.venv-lingbot/
+checkpoints/
+logs/
+study_outputs/
+train_out/
+visualization/

@@ -1,0 +1,144 @@
+{
+  "version": "0.2.0",
+  "_comment": [
+    "LingBot-VA study launch configs. All use the ISOLATED env at .venv-lingbot (torch 2.9 cu126,",
+    "diffusers 0.36, transformers 4.55) and run the model with attn_mode='torch' (SDPA) + offload",
+    "(text encoder + VAE on CPU) so it fits the 24 GB RTX 3090. justMyCode=false lets you step into",
+    "wan_va internals. Scripts 02 and 03 need no GPU/checkpoint; 01/04/05 load the ~5B model.",
+    "See docs/00_START_HERE.md."
+  ],
+  "configurations": [
+    {
+      "name": "01 · VA minimal i2av (libero — imagine video+actions)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/01_va_minimal_i2av.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": [
+        "--config", "libero_i2av",
+        "--checkpoint", "checkpoints/lingbot-va-posttrain-libero-long",
+        "--num_chunks", "4"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONUNBUFFERED": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+      }
+    },
+    {
+      "name": "01b · VA minimal i2av (robotwin — README showcase)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/01_va_minimal_i2av.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": [
+        "--config", "robotwin_i2av",
+        "--checkpoint", "checkpoints/lingbot-va-posttrain-robotwin",
+        "--num_chunks", "4"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONUNBUFFERED": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+      }
+    },
+    {
+      "name": "02 · VA anatomy (dual-stream MoT layout — no GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/02_va_anatomy.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": ["--config", "libero_i2av"],
+      "env": { "PYTHONPATH": "${workspaceFolder}", "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "03 · attention-mask viz (the core idea — no GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/03_attention_mask_viz.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": ["--num_chunks", "3", "--window", "8"],
+      "env": { "PYTHONPATH": "${workspaceFolder}", "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "04 · latency benchmark (ms/chunk, async knobs)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/04_latency_benchmark.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": [
+        "--config", "libero_i2av",
+        "--checkpoint", "checkpoints/lingbot-va-posttrain-libero-long"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONUNBUFFERED": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+      }
+    },
+    {
+      "name": "05 · AR world-model rollout (KV cache, filmstrip)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/05_kv_cache_ar_rollout.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": [
+        "--config", "libero_i2av",
+        "--checkpoint", "checkpoints/lingbot-va-posttrain-libero-long",
+        "--num_chunks", "8"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONUNBUFFERED": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+      }
+    },
+    {
+      "name": "06 · LIBERO closed-loop eval (single-process, direct-call)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study_scripts/06_libero_eval.py",
+      "python": "${workspaceFolder}/.venv-lingbot/bin/python",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "args": [
+        "--checkpoint", "checkpoints/lingbot-va-posttrain-libero-long",
+        "--benchmark", "libero_10",
+        "--num_tasks", "1",
+        "--trials_per_task", "1"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}:/home/albert/Desktop/LIBERO",
+        "PYTHONUNBUFFERED": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+        "MUJOCO_GL": "egl",
+        "PYOPENGL_PLATFORM": "egl",
+        "MUJOCO_EGL_DEVICE_ID": "0"
+      }
+    }
+  ]
+}
